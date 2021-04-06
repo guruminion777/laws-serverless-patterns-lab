@@ -21,6 +21,9 @@ const lambdaHandler: Handler = async () => {
   logger.info('This is INFO log #3');
   logger.info('This is INFO log #4');
 
+  // Refresh sample rate calculation on runtime
+  logger.refreshSampleRateCalculation();
+
   return {
     foo: 'bar'
   };
