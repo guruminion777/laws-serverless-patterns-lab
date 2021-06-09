@@ -1,11 +1,9 @@
-import { populateEnvironmentVariables } from '../tests/helpers';
-
 // Populate runtime
-populateEnvironmentVariables();
+require('./../tests/helpers/populateEnvironmentVariables');
 
 import * as dummyEvent from '../../../tests/resources/events/custom/hello-world.json';
 import * as powertool from '../../../package.json';
-import { MyCompanyLogFormatter } from './formatters/MyCompanyLogFormatter';
+import { MyCompanyLogFormatter } from './utils/formatters/MyCompanyLogFormatter';
 import { context as dummyContext } from '../../../tests/resources/contexts/hello-world';
 import { Handler } from 'aws-lambda';
 import { Logger } from '../src';
