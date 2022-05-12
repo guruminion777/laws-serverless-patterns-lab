@@ -59,7 +59,7 @@ export const putItemHandler = async (event: APIGatewayProxyEvent, context: Conte
       throw new Error('SAMPLE_TABLE environment variable is not set');
     }
     if (!event.body) {
-      throw new Error('Event does not contain body')
+      throw new Error('Event does not contain body');
     }
 
     // Get id and name from the body of the request

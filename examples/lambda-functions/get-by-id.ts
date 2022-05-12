@@ -59,10 +59,10 @@ export const getByIdHandler = async (event: APIGatewayProxyEvent, context: Conte
       throw new Error('SAMPLE_TABLE environment variable is not set');
     }
     if (!event.pathParameters) {
-      throw new Error('event does not contain pathParameters')
+      throw new Error('event does not contain pathParameters');
     }
     if (!event.pathParameters.id) {
-      throw new Error('PathParameter id is missing')
+      throw new Error('PathParameter id is missing');
     }
 
     const data = await docClient.get({
