@@ -22,14 +22,11 @@ import type { Context } from 'aws-lambda';
 const mockIdempotencyOptions = {
   persistenceStore: new PersistenceLayerTestClass(),
 };
-const remainingTImeInMillis = 10000;
+const remainingTImeInMillis = 1234;
 
 describe('Middleware: makeHandlerIdempotent', () => {
   const ENVIRONMENT_VARIABLES = process.env;
   const context = dummyContext;
-  context.getRemainingTimeInMillis = jest
-    .fn()
-    .mockReturnValue(remainingTImeInMillis);
   const event = dummyEvent.CustomEvent;
 
   beforeEach(() => {
@@ -48,7 +45,7 @@ describe('Middleware: makeHandlerIdempotent', () => {
   it('handles a successful execution', async () => {
     // Prepare
     const handler = middy(
-      async (_event: unknown, _context: Context): Promise<boolean> => true
+      async (_event: unknown, context: Context) => context.awsRequestId
     ).use(
       makeHandlerIdempotent({
         ...mockIdempotencyOptions,
@@ -68,14 +65,14 @@ describe('Middleware: makeHandlerIdempotent', () => {
     const result = await handler(event, context);
 
     // Assess
-    expect(result).toBe(true);
+    expect(result).toBe(context.awsRequestId);
     expect(saveInProgressSpy).toHaveBeenCalledTimes(1);
     expect(saveInProgressSpy).toHaveBeenCalledWith(
       event,
       remainingTImeInMillis
     );
     expect(saveSuccessSpy).toHaveBeenCalledTimes(1);
-    expect(saveSuccessSpy).toHaveBeenCalledWith(event, true);
+    expect(saveSuccessSpy).toHaveBeenCalledWith(event, context.awsRequestId);
   });
   it('handles an execution that throws an error', async () => {
     // Prepare
@@ -115,7 +112,8 @@ describe('Middleware: makeHandlerIdempotent', () => {
     // Act && Assess
     await expect(handler(event, context)).rejects.toThrowError(
       new IdempotencyPersistenceLayerError(
-        'Failed to save in progress record to idempotency store. This error was  caused by: Something went wrong.'
+        'Failed to save in progress record to idempotency store',
+        new Error('Something went wrong')
       )
     );
   });
@@ -131,7 +129,8 @@ describe('Middleware: makeHandlerIdempotent', () => {
     // Act && Assess
     await expect(handler(event, context)).rejects.toThrowError(
       new IdempotencyPersistenceLayerError(
-        'Failed to update success record to idempotency store. This error was  caused by: Something went wrong.'
+        'Failed to update success record to idempotency store',
+        new Error('Something went wrong')
       )
     );
   });
@@ -149,7 +148,8 @@ describe('Middleware: makeHandlerIdempotent', () => {
     // Act && Assess
     await expect(handler(event, context)).rejects.toThrow(
       new IdempotencyPersistenceLayerError(
-        'Failed to delete record from idempotency store. This error was  caused by: Something went wrong.'
+        'Failed to delete record from idempotency store',
+        new Error('Something went wrong')
       )
     );
   });
@@ -300,7 +300,7 @@ describe('Middleware: makeHandlerIdempotent', () => {
     expect(saveSuccessSpy).toHaveBeenCalledTimes(0);
   });
 
-  it(' skips idempotency if error is thrown in the middleware', async () => {
+  it('skips idempotency if error is thrown in the middleware', async () => {
     const handler = middy(
       async (_event: unknown, _context: Context): Promise<void> => {
         throw new Error('Something went wrong');
