@@ -11,7 +11,7 @@ const orderSchema = z.object({
   items: z.array(
     z.object({
       id: z.number().positive(),
-      quantity: z.number(),
+      quantity: z.number().positive(),
       description: z.string(),
     })
   ),
