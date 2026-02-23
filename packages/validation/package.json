@@ -99,7 +99,7 @@
   "dependencies": {
     "@aws-lambda-powertools/commons": "2.30.2",
     "@aws-lambda-powertools/jmespath": "2.30.2",
-    "ajv": "^8.17.1"
+    "ajv": "^8.18.0"
   },
   "keywords": [
     "aws",
